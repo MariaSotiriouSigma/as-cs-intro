@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Arithmetica — The World of Numbered Secrets</title>
+  <style>
+    /* ---------- Basic visual theme ---------- */
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family: Georgia, serif; background:#070709; color:#efe9db; line-height:1.5;}
+    header{height:56vh; background:url('homepage-bg.jpg') center/cover no-repeat; display:flex; align-items:flex-end; padding:36px;}
+    .title{background:rgba(6,6,8,0.6); padding:20px; border-radius:8px; border:1px solid rgba(255,215,0,0.06); max-width:880px}
+    h1{font-size:44px; color:#f3e8c7; text-shadow:0 6px 20px rgba(0,0,0,0.6)}
+    p.lead{color:#d3c9b0; margin-top:8px}
+    main{padding:28px; max-width:1100px; margin:-60px auto 60px; position:relative; z-index:2}
+    .map-card{background:linear-gradient(180deg, rgba(8,8,10,0.95), rgba(6,6,8,0.98)); border-radius:12px; padding:18px; border:1px solid rgba(255,255,255,0.03)}
+    .map-img{width:100%; border-radius:8px; display:block; filter:drop-shadow(0 12px 30px rgba(0,0,0,0.7))}
+    .regions{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin-top:16px}
+    .region{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:12px; border-radius:10px; cursor:pointer; border:1px solid rgba(255,255,255,0.02); transition:transform .18s ease, box-shadow .18s}
+    .region:hover{transform:translateY(-6px); box-shadow:0 18px 36px rgba(0,0,0,0.6)}
+    .region h3{color:#f6e9c9; margin-bottom:8px}
+    .region p{color:#cfc3a9; font-size:14px}
+    .story-panel{margin-top:20px; padding:18px; background:linear-gradient(180deg, rgba(6,6,8,0.98), rgba(4,4,6,0.99)); border-radius:10px; border:1px solid rgba(255,215,0,0.04)}
+    .puzzle{margin-top:12px}
+    .input-inline{display:flex; gap:8px; margin-top:8px}
+    input[type="text"]{padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.06); background:rgba(255,255,255,0.02); color:#fff; min-width:120px}
+    button{padding:8px 12px;border-radius:6px;border:none;background:#a57b2a;color:#071014;cursor:pointer;font-weight:700}
+    .hidden{display:none}
+    footer{padding:24px; text-align:center; color:#a8a192; font-size:14px}
+    /* ---------- RPG Dialog Styles ---------- */
+    #rpg-dialog{position:fixed; bottom:18px; left:18px; display:flex; align-items:flex-end; gap:12px; z-index:9999; max-width:420px; pointer-events:auto}
+    .rpg-hidden{display:none}
+    .rpg-portrait img{width:84px; height:112px; object-fit:cover; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.6)}
+    .rpg-box{background:linear-gradient(180deg, rgba(10,10,12,0.98), rgba(6,6,8,0.98)); border:1px solid rgba(255,215,0,0.06); padding:12px; border-radius:10px; color:#f3e8c7; box-shadow:0 10px 30px rgba(0,0,0,0.7)}
+    .rpg-name{font-weight:800; color:#f6e9c9; margin-bottom:6px; font-family: Georgia, serif}
+    .rpg-text{font-size:15px; color:#e9e0c8; min-height:44px}
+    .rpg-actions{margin-top:8px; text-align:right}
+    .rpg-btn{background:#bd9b4a; color:#071014; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; font-weight:700}
+    .rpg-fade-in{animation:rpgFade .35s ease-out}
+    @keyframes rpgFade{from{transform:translateY(8px) scale(.99); opacity:0} to{transform:none; opacity:1}}
+    /* ---------- small screens ---------- */
+    @media(max-width:720px){ header{height:40vh; padding:18px} h1{font-size:28px} .rpg-portrait img{width:64px;height:84px} #rpg-dialog{left:10px; bottom:10px} }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title">
+      <h1>Arithmetica</h1>
+      <p class="lead">Enter the world where numbers whisper — choose a place on the map to begin your quest.</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="map-card">
+      <img src="map.png" alt="Map of Arithmetica" class="map-img"/>
+      <div class="regions" id="regions">
+        <div class="region" data-region="fraction">
+          <h3>Fraction Falls</h3>
+          <p>Potion-brew cascades and split paths. Topic: Fractions & Decimals.</p>
+        </div>
+        <div class="region" data-region="ratio">
+          <h3>Ratio River</h3>
+          <p>Streams that compare and scale. Topic: Ratios & Proportions.</p>
+        </div>
+        <div class="region" data-region="market">
+          <h3>Percentage Market</h3>
+          <p>A bazaar of bargains and price riddles. Topic: Percentages & Money.</p>
+        </div>
+        <div class="region" data-region="geometry">
+          <h3>Triangle Trench</h3>
+          <p>Angled bridges and carved runes. Topic: Triangles & Area.</p>
+        </div>
+        <div class="region" data-region="multiply">
+          <h3>Multiplication Mountains</h3>
+          <p>Peaks that grow and split. Topic: Multiplication & Tables.</p>
+        </div>
+        <div class="region" data-region="circle">
+          <h3>Circle Canopy</h3>
+          <p>Mysterious woods of rings and rounds. Topic: TBD (future).</p>
+        </div>
+      </div>
+
+      <div id="story" class="story-panel hidden">
+        <h2 id="story-title">Title</h2>
+        <img id="region-img" src="" alt="" style="width:100%; border-radius:8px; margin-top:8px"/>
+        <div class="puzzle" id="puzzle-area"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- RPG Dialogue UI (one copy) -->
+  <div id="rpg-dialog" class="rpg-hidden" aria-live="polite">
+    <div class="rpg-portrait">
+      <img id="rpg-portrait-img" src="elder.png" alt="guide portrait"/>
+    </div>
+    <div class="rpg-box">
+      <div id="rpg-name" class="rpg-name">Elder Numerion</div>
+      <div id="rpg-text" class="rpg-text">Message goes here</div>
+      <div class="rpg-actions">
+        <button id="rpg-ok" class="rpg-btn">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>© Arithmetica — stories & puzzles by [Your Name]. Built with imagination.</footer>
+
+  <script>
+  /* =========================
+     REGION DATA (chunked)
+     Each region: title, img, chunks[]
+     chunk: { text: "HTML", puzzle: { promptHtml, check(val):bool, hint } }
+     ========================= */
+  const regions = {
+    fraction: {
+      title: "Fraction Falls",
+      img: "region-fraction.jpg",
+      chunks: [
+        { text: "<p>You reach the roaring Fraction Falls. Water splits perfectly into ribbons of halves and quarters; a tiny sprite offers a chalice.</p>" },
+        {
+          text: "<p><em>Puzzle — The Split Chalice</em><br> The chalice holds 3/2 litres. What is one quarter of this? Enter a decimal (e.g. 0.375) or fraction (e.g. 3/8).</p>",
+          puzzle: {
+            promptHtml: `<div class="input-inline"><input id="f1" type="text" placeholder="e.g. 3/8 or 0.375"><button onclick="submitPuzzle('fraction',1)">Submit</button><button onclick="showHintDialog('fraction',1)">Hint</button></div>`,
+            check: function(v){
+              if(!v) return false;
+              v = v.trim();
+              if(v.includes('/')){
+                const p = v.split('/');
+                if(p.length===2) return Math.abs((+p[0]/+p[1]) - 0.375) < 1e-6;
+              } else {
+                return Math.abs(parseFloat(v) - 0.375) < 1e-6;
+              }
+              return false;
+            },
+            hint: "Divide 1.5 by 4; a quarter of 3/2 is 3/8 (0.375)."
+          }
+        },
+        { text: "<p>The sprite nods as the chalice glows; a wooden bridge appears, marked in eighths.</p>" },
+        {
+          text: "<p><em>Puzzle — Bridge Markings</em><br> If the bridge is marked every 1/8 of the way, how many eighths are in 3/4? Enter an integer.</p>",
+          puzzle: {
+            promptHtml: `<div class="input-inline"><input id="f2" type="text" placeholder="e.g. 6"><button onclick="submitPuzzle('fraction',3)">Submit</button><button onclick="showHintDialog('fraction',3)">Hint</button></div>`,
+            check: function(v){ return parseInt(v) === 6; },
+            hint: "Convert 3/4 into eighths: multiply numerator and denominator by 2."
+          }
+        },
+        { text: "<p>Crossing the bridge, you collect a rune shaped like a half-moon.</p>" }
+      ]
+    },
+
+    ratio: {
+      title: "Ratio River",
+      img: "region-ratio.jpg",
+      chunks: [
+        { text: "<p>Waters split and reunite; stones bear carved ratios. A faded plaque asks you to compare flows.</p>" },
+        {
+          text: "<p><em>Puzzle — The Twin Streams</em><br> Two streams flow at ratio 3:2. If the larger carries 30 fish, how many fish are in the smaller? Enter an integer.</p>",
+          puzzle: {
+            promptHtml: `<div class="input-inline"><input id="r1" type="text" placeholder="e.g. 20"><button onclick="submitPuzzle('ratio',1)">Submit</button><button onclick="showHintDialog('ratio',1)">Hint</button></div>`,
+            check: function(v){ return parseInt(v) === 20; },
+            hint: "If parts are 3 and 2, one 'part' equals 30/3 = 10; smaller has 2 parts (2×10)."
+          }
+        },
+        { text: "<p>The river hums; ancient markers show how quantities scale.</p>" }
+      ]
+    },
+
+    market: {
+      title: "Percentage Market",
+      img: "region-market.jpg",
+      chunks: [
+        { text: "<p>Lanterns flicker above stalls. Each banner shows strange rune-percentages; a hooded merchant tests bargain-smarts.</p>" },
+        {
+          text: "<p><em>Puzzle — Merchant's Bargain</em><br> An item costs 80 gold. The merchant grants 25% off. What is the sale price? Enter a number.</p>",
+          puzzle: {
+            promptHtml: `<div class="input-inline"><input id="m1" type="text" placeholder="e.g. 60"><button onclick="submitPuzzle('market',1)">Submit</button><button onclick="showHintDialog('market',1)">Hint</button></div>`,
+            check: function(v){ return Math.abs(parseFloat(v) - 60) < 1e-6; },
+            hint: "25% off → you pay 75%: 0.75 × 80 = 60."
+          }
+        },
+        { text: "<p>The merchant bows and hands you a stamped coin with etched ratios.</p>" }
+      ]
+    },
+
+    geometry: {
+      title: "Triangle Trench",
+      img: "region-geometry.jpg",
+      chunks: [
+        { text: "<p>Sharp triangles carve the canyon. Engineers once left puzzles to test newcomers.</p>" },
+        {
+          text: "<p><em>Puzzle — Bridge Area</em><br> A triangular slab has base 6 m and height 4 m. What is its area? Enter a number.</p>",
+          puzzle: {
+            promptHtml: `<div class="input-inline"><input id="g1" type="text" placeholder="e.g. 12"><button onclick="submitPuzzle('geometry',1)">Submit</button><button onclick="showHintDialog('geometry',1)">Hint</button></div>`,
+            check: function(v){ return Math.abs(parseFloat(v) - 12) < 1e-6; },
+            hint: "Area = 1/2 × base × height = 0.5 × 6 × 4."
+          }
+        },
+        { text: "<p>The stones ring like bells when you solve their secret.</p>" }
+      ]
+    },
+
+    multiply: {
+      title: "Multiplication Mountains",
+      img: "region-multiply.jpg",
+      chunks: [
+        { text: "<p>Peaks multiply as you climb; ancients carved tables into the rock faces.</p>" },
+        {
+          text: "<p><em>Puzzle — Echo Multiples</em><br> A peak triples its height each season. Starting at 2 m, after 2 seasons how tall is it? Enter a number.</p>",
+          puzzle: {
+            promptHtml: `<div class="input-inline"><input id="mm1" type="text" placeholder="e.g. 18"><button onclick="submitPuzzle('multiply',1)">Submit</button><button onclick="showHintDialog('multiply',1)">Hint</button></div>`,
+            check: function(v){ return parseInt(v) === 18; },
+            hint: "Sequence: 2 → 6 → 18 (multiply by 3 each season)."
+          }
+        },
+        { text: "<p>A narrow path spirals along the tables as you descend.</p>" }
+      ]
+    },
+
+    circle: {
+      title: "Circle Canopy",
+      img: "region-circle.jpg",
+      chunks: [
+        { text: "<p>Rings of trees form circles in the mist, but the path is dark and the topic here waits to be discovered.</p>" },
+        { text: "<p>For now the Circle Canopy whispers; return later for new quests.</p>" }
+      ]
+    }
+  }; // end regions
+
+  /* =========================
+     UI State & helpers
+     ========================= */
+  let activeRegion = null;
+  let revealIndices = {}; // regionKey -> last revealed index (0-based)
+
+  // Initialize click handlers for region tiles
+  document.querySelectorAll('.region').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const key = el.getAttribute('data-region');
+      openRegion(key);
+    });
+  });
+
+  // Open a region: set active, ensure reveal index exists, render
+  function openRegion(key){
+    activeRegion = key;
+    if(typeof revealIndices[key] === 'undefined') revealIndices[key] = 0;
+    const reg = regions[key];
+    document.getElementById('story').classList.remove('hidden');
+    document.getElementById('story-title').innerText = reg.title;
+    document.getElementById('region-img').src = reg.img;
+    renderChunks(key);
+    window.scrollTo({ top: 200, behavior: 'smooth' });
+  }
+
+  // Render visible chunks up to revealIndices[key]
+  function renderChunks(key){
+    const container = document.getElementById('puzzle-area');
+    container.innerHTML = "";
+    const reg = regions[key];
+    const idx = revealIndices[key];
+    for(let i=0;i<=idx && i<reg.chunks.length;i++){
+      const chunk = reg.chunks[i];
+      const wrapper = document.createElement('div');
+      wrapper.className = 'story-chunk';
+      // text
+      const textDiv = document.createElement('div');
+      textDiv.innerHTML = chunk.text;
+      wrapper.appendChild(textDiv);
+
+      // if chunk has puzzle and is the current active index -> show prompt
+      if(chunk.puzzle && i === idx){
+        const puzzleDiv = document.createElement('div');
+        puzzleDiv.className = 'puzzle';
+        puzzleDiv.innerHTML = chunk.puzzle.promptHtml;
+        wrapper.appendChild(puzzleDiv);
+      } else if(chunk.puzzle && i < idx){
+        // solved badge
+        const solved = document.createElement('div');
+        solved.style.marginTop = '8px';
+        solved.innerHTML = '<em style="color:#c3d9c6">[Puzzle solved]</em>';
+        wrapper.appendChild(solved);
+      }
+
+      // Back button for navigation
+      if(i>0){
+        const backBtn = document.createElement('button');
+        backBtn.textContent = "Back";
+        backBtn.style.marginTop = "8px";
+        backBtn.onclick = ()=>{ revealIndices[key] = Math.max(0, i-1); renderChunks(key); };
+        wrapper.appendChild(backBtn);
+      }
+
+      container.appendChild(wrapper);
+    }
+
+    // If finished all chunks, show completion note
+    if(revealIndices[key] >= reg.chunks.length - 1){
+      const done = document.createElement('div');
+      done.style.marginTop = '12px';
+      done.innerHTML = '<strong style="color:#f0e7d2">You have completed this place. Explore another region or come back later for more challenges.</strong>';
+      container.appendChild(done);
+    }
+  }
+
+  /* =========================
+     RPG Dialog system
+     ========================= */
+  const dialog = document.getElementById('rpg-dialog');
+  const portraitImg = document.getElementById('rpg-portrait-img');
+  const nameNode = document.getElementById('rpg-name');
+  const textNode = document.getElementById('rpg-text');
+  const okBtn = document.getElementById('rpg-ok');
+
+  function showDialog(character, message, autoMs=0){
+    const faces = {
+      elder: { img:'elder.png', name:'Elder Numerion' },
+      sprite:{ img:'sprite.png', name:'Ratio the Sprite' },
+      scroll:{ img:'scroll.png', name:'Scrollius the Ancient Scroll' }
+    };
+    const c = faces[character] || faces.elder;
+    portraitImg.src = c.img;
+    nameNode.innerText = c.name;
+    textNode.innerHTML = message;
+    dialog.classList.remove('rpg-hidden');
+    dialog.classList.add('rpg-fade-in');
+    if(autoMs>0){ setTimeout(()=>hideDialog(), autoMs); }
+  }
+  function hideDialog(){ dialog.classList.add('rpg-hidden'); dialog.classList.remove('rpg-fade-in'); }
+  okBtn.onclick = ()=> hideDialog();
+
+  function showHintDialog(regionKey, chunkIndex){
+    const chunk = regions[regionKey].chunks[chunkIndex];
+    const hint = (chunk && chunk.puzzle && chunk.puzzle.hint) ? chunk.puzzle.hint : "No hint.";
+    showDialog('elder', `<em>Hint</em>: ${hint}`);
+  }
+  function showIncorrectDialog(regionKey){
+    showDialog('sprite', "Hehe! That’s not it. Try a different approach.", 1900);
+  }
+  function showCorrectAndReveal(regionKey){
+    showDialog('scroll', "✔ CORRECT! Scrollius proclaims: Passage is granted.", 1200);
+    setTimeout(()=>{
+      revealIndices[regionKey] = Math.min(regions[regionKey].chunks.length - 1, revealIndices[regionKey] + 1);
+      renderChunks(regionKey);
+      hideDialog();
+    }, 1100);
+  }
+
+  /* =========================
+     Generic submitPuzzle handler
+     (all puzzle buttons call submitPuzzle(regionKey, chunkIndex))
+     ========================= */
+  function submitPuzzle(regionKey, chunkIndex){
+    const chunk = regions[regionKey].chunks[chunkIndex];
+    if(!chunk || !chunk.puzzle) return showIncorrectDialog(regionKey);
+    // find most recent input in puzzle-area (works with our promptHtml)
+    const puzzleArea = document.getElementById('puzzle-area');
+    const inputs = puzzleArea.getElementsByTagName('input');
+    const val = inputs.length>0 ? inputs[inputs.length-1].value.trim() : "";
+    const ok = chunk.puzzle.check(val);
+    if(ok) showCorrectAndReveal(regionKey);
+    else showIncorrectDialog(regionKey);
+  }
+
+  // Auto-open none by default. (Uncomment to open a region at load)
+  // openRegion('fraction');
+  </script>
+</body>
+</html>
