@@ -2,7 +2,11 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
+<<<<<<< HEAD
+      <module fileurl="file://$PROJECT_DIR$/.idea/Minesweeper.iml" filepath="$PROJECT_DIR$/.idea/Minesweeper.iml" />
+=======
       <module fileurl="file://$PROJECT_DIR$/.idea/as cs intro.iml" filepath="$PROJECT_DIR$/.idea/as cs intro.iml" />
+>>>>>>> origin/minesweeper
     </modules>
   </component>
 </project>
