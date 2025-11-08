@@ -81,13 +81,14 @@ def frommajority(msg,reps):
 
     zeros=0
     for i in range(len(parts)):
-        for j in parts[i]:
+        for j in (parts[i]):
             if j=="0":
                 zeros=zeros+1
         if zeros>(reps//2) and zeros!=0:
             newmsg=newmsg+"0"
         else:
             newmsg=newmsg+"1"
+        zeros=0
 
     return newmsg
 
